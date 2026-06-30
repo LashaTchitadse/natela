@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mkitxavi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: mkitxavi
+      # ქართული ტექსტისთვის UTF8
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mkitxavi -d mkitxavi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://mkitxavi:${POSTGRES_PASSWORD}@db:5432/mkitxavi?schema=public"
+      AUTH_SECRET: ${AUTH_SECRET}
+      AUTH_TRUST_HOST: "true"
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+      VISION_MODEL: ${VISION_MODEL:-claude-sonnet-4-6}
+      NARRATIVE_MODEL: ${NARRATIVE_MODEL:-claude-opus-4-8}
+      GRAMMAR_MODEL: ${GRAMMAR_MODEL:-claude-sonnet-4-6}
+      READING_DELAY_SECONDS: ${READING_DELAY_SECONDS:-180}
+      DAILY_READING_LIMIT: ${DAILY_READING_LIMIT:-1}
+      NOMINATIM_USER_AGENT: ${NOMINATIM_USER_AGENT}
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "127.0.0.1:3000:3000" # მხოლოდ ლოკალურად; nginx გადასცემს გარეთ
+
+volumes:
+  pgdata:
+  uploads:

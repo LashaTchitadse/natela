@@ -1,0 +1,96 @@
+generator client {
+  provider      = "prisma-client-js"
+  // native = ლოკალური dev (macOS); debian = Docker/droplet (node:slim)
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  birthProfile BirthProfile?
+  readings     Reading[]
+}
+
+model BirthProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  birthDate      DateTime @db.Date
+  birthTime      String? // "HH:mm" ლოკალური; null თუ უცნობია
+  birthPlaceName String
+  lat            Float
+  lng            Float
+  timezone       String
+  computedChart  Json // ნატალური რუკა: planets/houses/ascendant
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+enum ReadingStatus {
+  pending
+  processing
+  ready
+  failed
+  needs_photos
+}
+
+enum ReadingTopic {
+  love
+  career
+  money
+  health
+  general
+}
+
+model Reading {
+  id                  String           @id @default(cuid())
+  userId              String
+  user                User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic               ReadingTopic
+  status              ReadingStatus    @default(pending)
+  deliverDelaySeconds Int              @default(180)
+  createdAt           DateTime         @default(now())
+  readyAt             DateTime?
+  error               String?
+  images              ReadingImage[]
+  artifact            ReadingArtifact?
+
+  @@index([userId, createdAt])
+}
+
+model ReadingImage {
+  id        String  @id @default(cuid())
+  readingId String
+  reading   Reading @relation(fields: [readingId], references: [id], onDelete: Cascade)
+  filePath  String
+  angle     String?
+}
+
+model ReadingArtifact {
+  id             String   @id @default(cuid())
+  readingId      String   @unique
+  reading        Reading  @relation(fields: [readingId], references: [id], onDelete: Cascade)
+  visionJson     Json?
+  matchedSymbols Json?
+  astroContext   Json?
+  narrativeText  String?
+  modelMeta      Json?
+  createdAt      DateTime @default(now())
+}
+
+model Symbol {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  nameKa    String
+  meaningKa String
+  topicTags String[]
+  keywords  String[]
+  createdAt DateTime @default(now())
+}

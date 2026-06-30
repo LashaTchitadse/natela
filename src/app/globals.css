@@ -1,26 +1,183 @@
 @import "tailwindcss";
 
+/* ──────────────────────────────────────────────
+   ნათელა — დიზაინ სისტემა
+   ────────────────────────────────────────────── */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ფერთა პალიტრა */
+  --n-bg: #0c0a14;
+  --n-card: #1a1528;
+  --n-card-hover: #221d30;
+  --n-gold: #d4a853;
+  --n-gold-dim: #b8943e;
+  --n-gold-glow: rgba(212, 168, 83, 0.15);
+  --n-cream: #f5e6c8;
+  --n-rose: #c9a0a0;
+  --n-text: #e8e0d4;
+  --n-text-dim: #8a8495;
+  --n-text-faint: #5a5465;
+  --n-border: rgba(212, 168, 83, 0.2);
+  --n-border-strong: rgba(212, 168, 83, 0.4);
+  --n-error: #e05555;
+  --n-glass: rgba(26, 21, 40, 0.7);
+  --n-glass-border: rgba(212, 168, 83, 0.12);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--n-bg);
+  --color-foreground: var(--n-text);
+  --font-sans: var(--font-noto-sans-georgian);
+  --font-serif: var(--font-noto-serif-georgian);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+/* ──── ფონი ──── */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--n-bg);
+  color: var(--n-text);
+  font-family: var(--font-sans), sans-serif;
+}
+
+/* subtle ფონის ტექსტურა */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(212, 168, 83, 0.04) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, rgba(201, 160, 160, 0.03) 0%, transparent 60%);
+}
+
+/* ──── Glassmorphism card ──── */
+.glass-card {
+  background: var(--n-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--n-glass-border);
+  border-radius: 1rem;
+}
+
+/* ──── ოქროსფერი ღილაკი ──── */
+.btn-gold {
+  background: linear-gradient(135deg, var(--n-gold) 0%, var(--n-gold-dim) 100%);
+  color: #0c0a14;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  transition: all 0.2s ease;
+  box-shadow: 0 0 0 0 var(--n-gold-glow);
+}
+.btn-gold:hover {
+  box-shadow: 0 0 20px 4px var(--n-gold-glow);
+  transform: translateY(-1px);
+}
+.btn-gold:disabled {
+  opacity: 0.5;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ──── ოქროსფერი outline ღილაკი ──── */
+.btn-gold-outline {
+  border: 1px solid var(--n-border-strong);
+  color: var(--n-gold);
+  font-weight: 500;
+  border-radius: 0.75rem;
+  padding: 0.75rem 1.5rem;
+  transition: all 0.2s ease;
+  background: transparent;
+}
+.btn-gold-outline:hover {
+  background: var(--n-gold-glow);
+  border-color: var(--n-gold);
+}
+
+/* ──── Input ──── */
+.input-natela {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--n-border);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  color: var(--n-text);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.input-natela::placeholder {
+  color: var(--n-text-dim);
+}
+.input-natela:focus {
+  outline: none;
+  border-color: var(--n-gold);
+  box-shadow: 0 0 0 2px var(--n-gold-glow);
+}
+
+/* ──── ნარატივის „ქაღალდის" ეფექტი ──── */
+.narrative-paper {
+  background: linear-gradient(
+    145deg,
+    rgba(26, 21, 40, 0.9) 0%,
+    rgba(30, 25, 44, 0.95) 50%,
+    rgba(26, 21, 40, 0.9) 100%
+  );
+  border: 1px solid var(--n-border);
+  border-radius: 1rem;
+  position: relative;
+}
+.narrative-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1rem;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 1.8rem,
+    rgba(212, 168, 83, 0.03) 1.8rem,
+    rgba(212, 168, 83, 0.03) 1.85rem
+  );
+}
+
+/* ──── ორნამენტი (separator) ──── */
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--n-gold-dim);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+}
+.ornament::before,
+.ornament::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--n-border-strong), transparent);
+}
+
+/* ──── Shimmer ანიმაცია (ლოგოსთვის) ──── */
+@keyframes shimmer {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* ──── ორთქლის ანიმაცია (loading) ──── */
+@keyframes steam {
+  0% { transform: translateY(0) scaleX(1); opacity: 0.6; }
+  50% { transform: translateY(-8px) scaleX(1.2); opacity: 0.3; }
+  100% { transform: translateY(-16px) scaleX(0.8); opacity: 0; }
+}
+.steam-line {
+  animation: steam 2s ease-in-out infinite;
+}
+.steam-line:nth-child(2) { animation-delay: 0.4s; }
+.steam-line:nth-child(3) { animation-delay: 0.8s; }
+
+/* ──── Progress ring ──── */
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow {
+  animation: spin-slow 3s linear infinite;
 }
